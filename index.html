@@ -1,0 +1,995 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Something Special 💕</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Quicksand:wght@300;400;500;600&family=Dancing+Script:wght@500;600;700&display=swap" rel="stylesheet"/>
+<style>
+/* ═══════════════════════════════════════════
+   RESET & GLOBALS
+═══════════════════════════════════════════ */
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --rose:#e84393;--rose-light:#fd79a8;--rose-pale:#ffeef5;
+  --blush:#fab1d3;--cream:#fff5f7;--deep:#6c2261;
+  --gold:#f9ca24;--lavender:#a29bfe;--soft:#ffeaa7;
+  --text:#5a2d4c;--text-light:#9b6b8a;
+}
+html,body{width:100%;height:100%;overflow:hidden;cursor:none}
+body{
+  font-family:'Quicksand',sans-serif;
+  background:var(--cream);color:var(--text);
+  -webkit-user-select:none;user-select:none;
+}
+
+/* ═══ CUSTOM CURSOR ═══ */
+#cursor{
+  width:14px;height:14px;border-radius:50%;
+  background:var(--rose);pointer-events:none;
+  position:fixed;z-index:99999;
+  transform:translate(-50%,-50%);
+  transition:width .22s,height .22s,background .22s,box-shadow .22s;
+  box-shadow:0 0 8px rgba(232,67,147,.4);
+  will-change:transform;backface-visibility:hidden;
+}
+#cursor.hover{width:30px;height:30px;background:rgba(232,67,147,.3);box-shadow:0 0 18px rgba(232,67,147,.35)}
+
+/* ═══ SPARKLE TRAIL ═══ */
+.sparkle{
+  position:fixed;pointer-events:none;z-index:9998;
+  opacity:0;animation:sp-out .75s ease forwards;
+  backface-visibility:hidden;contain:layout;will-change:transform,opacity;
+}
+@keyframes sp-out{
+  0%{opacity:.95;transform:translate(-50%,-50%) scale(1) rotate(0deg)}
+  100%{opacity:0;transform:translate(-50%,-50%) scale(0) translateY(-22px) rotate(180deg)}
+}
+
+/* ═══ AMBIENT BG HEARTS ═══ */
+.bg-heart{
+  position:fixed;opacity:0;pointer-events:none;z-index:0;
+  color:var(--rose);animation:bg-drift 14s ease-in-out infinite;
+  backface-visibility:hidden;contain:layout;will-change:transform,opacity;
+}
+@keyframes bg-drift{
+  0%{opacity:.05;transform:translateY(0) rotate(0)}
+  50%{opacity:.12;transform:translateY(-32px) rotate(7deg)}
+  100%{opacity:.05;transform:translateY(0) rotate(0)}
+}
+
+/* ═══ STAGE SYSTEM ═══ */
+.stage{
+  position:absolute;inset:0;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  opacity:0;pointer-events:none;
+  transition:opacity .5s ease;z-index:1;padding:24px;
+  contain:layout;backface-visibility:hidden;will-change:opacity;
+}
+.stage.active{opacity:1;pointer-events:all}
+
+/* ═══ SHARED BUTTONS ═══ */
+.next-btn{
+  padding:11px 30px;border-radius:50px;
+  border:1.8px solid var(--rose-light);background:transparent;
+  color:var(--rose);font-family:'Quicksand',sans-serif;
+  font-size:.84rem;font-weight:600;cursor:pointer;
+  transition:all .22s;letter-spacing:.5px;
+}
+.next-btn:hover{background:var(--rose);color:#fff;border-color:var(--rose);box-shadow:0 4px 20px rgba(232,67,147,.35)}
+.next-btn.light{border-color:rgba(255,255,255,.28);color:rgba(255,255,255,.7)}
+.next-btn.light:hover{background:rgba(255,255,255,.13);color:#fff;box-shadow:none}
+
+/* ═══ WIGGLE ON HOVER ═══ */
+.wiggle:hover{animation:wiggle .4s ease}
+@keyframes wiggle{0%,100%{transform:rotate(0)}25%{transform:rotate(-2deg)}75%{transform:rotate(2deg)}}
+
+/* ════════════════════════════════════════════════════
+   STAGE 0 – LOADING
+════════════════════════════════════════════════════ */
+#stage-0{background:linear-gradient(145deg,#1e0f2e 0%,#3a1237 55%,#5c1a4e 100%)}
+#stage-0 .loader-icon{font-size:2.8rem;margin-bottom:22px;animation:icon-bounce 1.8s cubic-bezier(.68,-.55,.27,1.55) infinite}
+@keyframes icon-bounce{0%,100%{transform:scale(1) translateY(0)}50%{transform:scale(1.2) translateY(-6px)}}
+#stage-0 .loader-text{
+  color:#fff;font-family:'Dancing Script',cursive;
+  font-size:1.6rem;margin-bottom:28px;text-align:center;
+  text-shadow:0 0 28px rgba(255,180,211,.4);min-height:2.2rem;
+}
+#stage-0 .progress-wrap{width:250px;height:6px;background:rgba(255,255,255,.1);border-radius:99px;overflow:hidden}
+#stage-0 .progress-bar{
+  height:100%;width:0;border-radius:99px;
+  background:linear-gradient(90deg,#e84393,#fd79a8,#f9ca24,#fd79a8);
+  background-size:200% 100%;transition:width .5s ease;
+  animation:bar-glow 2s linear infinite;
+}
+@keyframes bar-glow{0%{background-position:200% 0}100%{background-position:-200% 0}}
+#stage-0 .skip-btn{
+  margin-top:48px;color:rgba(255,255,255,.22);font-size:.7rem;
+  letter-spacing:1.3px;text-transform:uppercase;border:none;
+  background:none;cursor:pointer;font-family:inherit;transition:color .3s;
+}
+#stage-0 .skip-btn:hover{color:rgba(255,255,255,.55)}
+
+/* ════════════════════════════════════════════════════
+   STAGE 1 – PERMISSION GATE
+════════════════════════════════════════════════════ */
+#stage-1{background:linear-gradient(155deg,#fff2f6 0%,#ffe2ed 60%,#ffd6e8 100%)}
+#stage-1 .gate-icon{font-size:2.4rem;margin-bottom:18px;animation:icon-bounce 2.2s cubic-bezier(.68,-.55,.27,1.55) infinite}
+#stage-1 .gate-text{
+  font-family:'Playfair Display',serif;font-size:1.55rem;
+  color:var(--deep);text-align:center;line-height:1.75;
+  font-style:italic;max-width:360px;
+}
+#stage-1 .gate-hint{color:var(--text-light);font-size:.76rem;margin-top:14px;text-align:center;opacity:.6}
+#stage-1 .gate-btn{
+  margin-top:32px;padding:14px 40px;
+  background:linear-gradient(135deg,var(--rose),var(--rose-light));
+  color:#fff;border:none;border-radius:50px;
+  font-family:'Quicksand',sans-serif;font-size:1rem;font-weight:600;
+  box-shadow:0 5px 28px rgba(232,67,147,.4);cursor:pointer;
+  position:relative;transition:transform .2s,box-shadow .2s;letter-spacing:.4px;
+}
+#stage-1 .gate-btn:hover{transform:scale(1.05);box-shadow:0 8px 36px rgba(232,67,147,.55)}
+
+/* ════════════════════════════════════════════════════
+   STAGE 2 – PATH SELECTOR
+════════════════════════════════════════════════════ */
+#stage-2{background:linear-gradient(160deg,#fff4f7 0%,#ffe6ef 100%)}
+#stage-2 .path-title{font-family:'Playfair Display',serif;font-size:1.45rem;color:var(--deep);margin-bottom:5px;text-align:center}
+#stage-2 .path-sub{color:var(--text-light);font-size:.81rem;margin-bottom:30px;text-align:center}
+#stage-2 .path-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:13px;width:100%;max-width:480px}
+.path-card{
+  background:#fff;border:2px solid transparent;border-radius:22px;
+  padding:26px 16px 22px;text-align:center;cursor:pointer;
+  box-shadow:0 3px 14px rgba(232,67,147,.1);
+  transition:all .3s cubic-bezier(.34,1.56,.64,1);position:relative;overflow:hidden;
+  backface-visibility:hidden;will-change:transform;
+}
+.path-card::after{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(135deg,rgba(232,67,147,.07),rgba(250,177,211,.2));
+  opacity:0;transition:opacity .3s;
+}
+.path-card:hover{border-color:var(--rose-light);transform:translateY(-5px) scale(1.03);box-shadow:0 10px 30px rgba(232,67,147,.2)}
+.path-card:hover::after{opacity:1}
+.path-card:hover .p-icon{animation:icon-bounce .5s cubic-bezier(.68,-.55,.27,1.55)}
+.path-card .p-icon{font-size:1.9rem;position:relative;z-index:1;margin-bottom:9px;transition:transform .3s}
+.path-card .p-label{font-family:'Playfair Display',serif;font-size:.88rem;color:var(--deep);font-weight:600;position:relative;z-index:1;line-height:1.35}
+
+/* ════════════════════════════════════════════════════
+   STAGE 4 – LOVE QUIZ
+════════════════════════════════════════════════════ */
+#stage-4{background:linear-gradient(158deg,#fff3f7 0%,#ffe4ef 100%)}
+#stage-4 .quiz-title{font-family:'Playfair Display',serif;font-size:1.35rem;color:var(--deep);margin-bottom:4px;text-align:center}
+#stage-4 .quiz-sub{color:var(--text-light);font-size:.78rem;margin-bottom:6px;text-align:center}
+#stage-4 .quiz-progress{font-size:.7rem;color:var(--blush);margin-bottom:20px;letter-spacing:.6px;text-transform:uppercase}
+#stage-4 .quiz-q{
+  font-family:'Playfair Display',serif;font-size:1.1rem;
+  color:var(--deep);text-align:center;font-style:italic;
+  margin-bottom:20px;max-width:340px;line-height:1.5;
+  min-height:2.6rem;
+}
+#stage-4 .quiz-options{display:flex;flex-direction:column;gap:10px;width:100%;max-width:320px}
+.quiz-opt{
+  background:#fff;border:2px solid transparent;border-radius:50px;
+  padding:13px 22px;text-align:center;cursor:pointer;
+  font-family:'Quicksand',sans-serif;font-size:.88rem;font-weight:600;
+  color:var(--text);box-shadow:0 3px 12px rgba(232,67,147,.1);
+  transition:all .24s cubic-bezier(.34,1.56,.64,1);position:relative;overflow:hidden;
+}
+.quiz-opt::before{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(135deg,var(--rose),var(--rose-light));
+  opacity:0;transition:opacity .24s;z-index:0;
+}
+.quiz-opt:hover{border-color:var(--rose-light);transform:scale(1.03);box-shadow:0 5px 20px rgba(232,67,147,.2)}
+.quiz-opt:hover::before{opacity:.08}
+.quiz-opt span{position:relative;z-index:1}
+.quiz-opt.picked{border-color:var(--rose);background:linear-gradient(135deg,var(--rose),var(--rose-light));color:#fff;box-shadow:0 5px 22px rgba(232,67,147,.35);pointer-events:none}
+.quiz-opt.picked::before{opacity:0}
+/* Reveal bubble */
+#stage-4 .reveal-bubble{
+  margin-top:18px;max-width:340px;width:100%;
+  background:#fff;border-radius:18px;padding:16px 20px;
+  box-shadow:0 4px 18px rgba(232,67,147,.12);
+  opacity:0;transform:translateY(10px);transition:all .4s cubic-bezier(.34,1.56,.64,1);
+  min-height:0;overflow:hidden;
+}
+#stage-4 .reveal-bubble.show{opacity:1;transform:translateY(0)}
+#stage-4 .reveal-bubble .rb-emoji{font-size:1.3rem;margin-bottom:4px;display:block;text-align:center}
+#stage-4 .reveal-bubble .rb-text{
+  font-family:'Dancing Script',cursive;font-size:1.05rem;
+  color:var(--rose);text-align:center;line-height:1.5;
+}
+#stage-4 .next-btn{margin-top:18px;opacity:0;transition:opacity .4s}
+#stage-4 .next-btn.show{opacity:1}
+
+/* ════════════════════════════════════════════════════
+   STAGE 5 – CATCH HEARTS GAME
+════════════════════════════════════════════════════ */
+#stage-5{background:linear-gradient(150deg,#1e0f2e 0%,#3a1237 60%,#4a1640 100%)}
+#stage-5 .game-header{text-align:center;position:relative;z-index:2;margin-bottom:12px}
+#stage-5 .game-title{font-family:'Playfair Display',serif;font-size:1.25rem;color:#fff;margin-bottom:3px}
+#stage-5 .game-sub{color:rgba(255,255,255,.4);font-size:.73rem}
+#stage-5 .game-arena{
+  width:100%;max-width:400px;height:310px;position:relative;
+  border-radius:22px;overflow:hidden;
+  background:linear-gradient(180deg,rgba(255,255,255,.05) 0%,rgba(255,255,255,.01) 100%);
+  border:1px solid rgba(255,255,255,.07);z-index:2;
+}
+.game-heart{
+  position:absolute;font-size:1.75rem;cursor:pointer;
+  animation:heart-fall 3.2s linear forwards;z-index:3;
+  filter:drop-shadow(0 3px 10px rgba(232,67,147,.45));
+  transition:transform .08s;backface-visibility:hidden;contain:layout;will-change:transform;
+}
+.game-heart:hover{transform:scale(1.4) rotate(8deg)}
+@keyframes heart-fall{0%{top:-44px;opacity:0}8%{opacity:1}100%{top:340px;opacity:.5}}
+#stage-5 .game-msg{
+  color:rgba(255,255,255,.7);font-family:'Dancing Script',cursive;
+  font-size:1rem;margin-top:10px;text-align:center;min-height:1.3rem;
+  position:relative;z-index:2;font-style:italic;
+}
+#stage-5 .game-score{color:var(--blush);font-size:.73rem;margin-top:3px;text-align:center;position:relative;z-index:2;letter-spacing:.5px}
+#stage-5 .retry-btn{
+  margin-top:12px;padding:9px 26px;border-radius:50px;
+  border:1.5px solid rgba(255,255,255,.3);background:transparent;
+  color:rgba(255,255,255,.7);font-family:'Quicksand',sans-serif;
+  font-size:.77rem;font-weight:600;cursor:pointer;
+  opacity:0;pointer-events:none;transition:opacity .4s;
+  position:relative;z-index:2;letter-spacing:.4px;
+}
+#stage-5 .retry-btn.show{opacity:1;pointer-events:all}
+#stage-5 .retry-btn:hover{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.5)}
+
+/* ════════════════════════════════════════════════════
+   STAGE 6 – FAKE CHOICE (runaway button)
+════════════════════════════════════════════════════ */
+#stage-6{background:linear-gradient(158deg,#fff0f6 0%,#ffe0ec 100%);overflow:hidden}
+#stage-6 .fake-emoji{font-size:2.1rem;margin-bottom:10px}
+#stage-6 .fake-title{font-family:'Playfair Display',serif;font-size:1.4rem;color:var(--deep);margin-bottom:5px;text-align:center;font-style:italic}
+#stage-6 .fake-sub{color:var(--text-light);font-size:.79rem;margin-bottom:28px;text-align:center}
+#stage-6 .fake-btns{display:flex;flex-direction:column;align-items:center;gap:11px;width:100%;max-width:320px;position:relative}
+.fake-btn{
+  width:100%;padding:14px;border-radius:50px;border:2px solid var(--rose-light);
+  background:#fff;color:var(--rose);font-family:'Quicksand',sans-serif;
+  font-size:.94rem;font-weight:600;cursor:pointer;
+  transition:all .22s ease;box-shadow:0 3px 12px rgba(232,67,147,.1);
+  letter-spacing:.3px;position:relative;
+}
+.fake-btn:hover{background:linear-gradient(135deg,var(--rose),var(--rose-light));color:#fff;transform:scale(1.04);box-shadow:0 6px 24px rgba(232,67,147,.32);border-color:transparent}
+.fake-btn.runaway{transition:all .12s cubic-bezier(.17,.67,.88,.12)}
+
+/* ════════════════════════════════════════════════════
+   STAGE 7 – TYPING CONFESSION
+════════════════════════════════════════════════════ */
+#stage-7{background:linear-gradient(160deg,#1e0f2e 0%,#2e1535 100%)}
+#stage-7 .type-wrap{max-width:420px;text-align:center;position:relative;z-index:2}
+#stage-7 .type-text{
+  font-family:'Dancing Script',cursive;font-size:1.7rem;
+  color:#fff;line-height:1.75;
+  text-shadow:0 0 40px rgba(232,67,147,.35);white-space:pre-wrap;
+}
+.type-cursor{
+  display:inline-block;width:2px;height:1.6rem;
+  background:var(--rose-light);margin-left:3px;vertical-align:middle;
+  animation:blink 1s step-end infinite;
+}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0}}
+#stage-7 .type-next{margin-top:34px;opacity:0;transition:opacity .5s}
+#stage-7 .type-next.visible{opacity:1}
+
+/* ════════════════════════════════════════════════════
+   STAGE 8 – THE QUESTION
+════════════════════════════════════════════════════ */
+#stage-8{background:radial-gradient(ellipse at 50% 35%,#5c1a4e 0%,#2e1535 65%,#1e0f2e 100%)}
+#stage-8 .q-heart{font-size:3rem;opacity:0;transform:scale(.6);transition:all .75s cubic-bezier(.17,.67,.29,1.5);margin-bottom:16px}
+#stage-8 .q-heart.show{opacity:1;transform:scale(1);animation:q-pulse 1.3s ease infinite}
+@keyframes q-pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.12)}}
+#stage-8 .q-title{
+  font-family:'Playfair Display',serif;font-size:2.05rem;
+  color:#fff;text-align:center;font-style:italic;
+  text-shadow:0 0 55px rgba(232,67,147,.5);
+  opacity:0;transform:translateY(20px);
+  transition:all .85s cubic-bezier(.17,.67,.29,1.3);max-width:340px;line-height:1.4;
+}
+#stage-8 .q-title.show{opacity:1;transform:translateY(0)}
+#stage-8 .q-btns{display:flex;gap:10px;margin-top:34px;flex-wrap:wrap;justify-content:center}
+.q-btn{
+  padding:14px 28px;border-radius:50px;border:none;
+  background:linear-gradient(135deg,var(--rose),var(--rose-light));
+  color:#fff;font-family:'Quicksand',sans-serif;font-size:.92rem;font-weight:600;
+  cursor:pointer;opacity:0;transform:translateY(16px);
+  transition:all .6s cubic-bezier(.17,.67,.29,1.3);
+  box-shadow:0 5px 24px rgba(232,67,147,.4);letter-spacing:.3px;
+}
+.q-btn.show{opacity:1;transform:translateY(0)}
+.q-btn:hover{transform:translateY(-2px) scale(1.06);box-shadow:0 9px 34px rgba(232,67,147,.55)}
+
+/* ════════════════════════════════════════════════════
+   STAGE 9 – CELEBRATION + CERTIFICATE
+════════════════════════════════════════════════════ */
+#stage-9{background:radial-gradient(ellipse at 50% 30%,#5c1a4e 0%,#2e1535 65%,#1e0f2e 100%);overflow:hidden}
+#stage-9 .cel-heart{font-size:2.8rem;margin-bottom:12px;animation:q-pulse 1.2s ease infinite}
+#stage-9 .cel-title{
+  font-family:'Playfair Display',serif;font-size:1.55rem;
+  color:#fff;text-align:center;font-style:italic;
+  text-shadow:0 0 40px rgba(232,67,147,.4);margin-bottom:5px;
+}
+#stage-9 .cel-sub{font-family:'Dancing Script',cursive;font-size:1.05rem;color:var(--blush);text-align:center;margin-bottom:24px}
+/* Certificate */
+#stage-9 .certificate{
+  background:linear-gradient(145deg,#fff8fb,#fff0f5);
+  border:2px solid var(--blush);border-radius:22px;
+  padding:24px 28px;max-width:360px;width:100%;text-align:center;
+  position:relative;box-shadow:0 8px 32px rgba(232,67,147,.15);
+  overflow:hidden;
+}
+#stage-9 .certificate::before{
+  content:'';position:absolute;inset:6px;
+  border:1px dashed var(--blush);border-radius:18px;pointer-events:none;opacity:.5;
+}
+#stage-9 .cert-label{
+  font-size:.62rem;color:var(--text-light);letter-spacing:2px;
+  text-transform:uppercase;margin-bottom:6px;position:relative;z-index:1;
+}
+#stage-9 .cert-title{
+  font-family:'Playfair Display',serif;font-size:1.15rem;
+  color:var(--deep);margin-bottom:4px;position:relative;z-index:1;
+}
+#stage-9 .cert-name{
+  font-family:'Dancing Script',cursive;font-size:1.7rem;
+  color:var(--rose);margin-bottom:6px;position:relative;z-index:1;font-weight:700;
+}
+#stage-9 .cert-reason{
+  font-size:.75rem;color:var(--text-light);font-style:italic;
+  line-height:1.6;margin-bottom:12px;position:relative;z-index:1;
+}
+.promise-item{
+  color:var(--text);font-size:.74rem;line-height:1.9;
+  font-style:italic;opacity:0;transform:translateY(6px);
+  transition:all .42s ease;position:relative;z-index:1;
+}
+.promise-item.show{opacity:1;transform:translateY(0)}
+#stage-9 .cert-heart{font-size:1.1rem;position:relative;z-index:1;margin-top:4px}
+#stage-9 .return-note{color:rgba(255,255,255,.22);font-size:.67rem;margin-top:18px;text-align:center;letter-spacing:.6px}
+
+/* ═══ FLOATING HEARTS (celebration rain) ═══ */
+.cel-rain{
+  position:fixed;pointer-events:none;z-index:9985;
+  font-size:1.2rem;opacity:0;color:var(--rose-light);
+  animation:rain-fall var(--dur) linear forwards;
+  backface-visibility:hidden;contain:layout;will-change:transform,opacity;
+}
+@keyframes rain-fall{
+  0%{top:-30px;opacity:.7;transform:rotate(0deg) translateX(0)}
+  100%{top:110vh;opacity:0;transform:rotate(var(--rot)) translateX(var(--tx))}
+}
+
+/* ═══ CONFETTI ═══ */
+.confetti-piece{position:fixed;pointer-events:none;z-index:9990;border-radius:2px;opacity:0;backface-visibility:hidden;contain:layout;will-change:transform,opacity}
+.confetti-piece.fall{animation:conf-fall var(--dur) ease forwards}
+@keyframes conf-fall{
+  0%{top:-30px;opacity:1;transform:rotate(0deg) translateX(0)}
+  100%{top:105vh;opacity:.15;transform:rotate(var(--rot)) translateX(var(--tx))}
+}
+
+/* ═══ MODAL ═══ */
+.modal-overlay{
+  position:fixed;inset:0;background:rgba(30,15,46,.72);
+  z-index:5000;
+  display:flex;align-items:center;justify-content:center;
+  opacity:0;pointer-events:none;transition:opacity .25s ease;padding:20px;
+  will-change:opacity;backface-visibility:hidden;
+}
+.modal-overlay.open{opacity:1;pointer-events:all}
+.modal-box{
+  background:#fff;border-radius:26px;padding:34px 30px;
+  max-width:370px;width:100%;text-align:center;
+  box-shadow:0 24px 60px rgba(30,15,46,.35);
+  transform:translateY(18px) scale(.95);transition:transform .3s cubic-bezier(.17,.67,.29,1.3);
+  backface-visibility:hidden;will-change:transform;
+}
+.modal-overlay.open .modal-box{transform:translateY(0) scale(1)}
+.modal-box .m-emoji{font-size:2.1rem;margin-bottom:10px}
+.modal-box .m-title{font-family:'Playfair Display',serif;font-size:1.15rem;color:var(--deep);margin-bottom:8px}
+.modal-box .m-text{color:var(--text-light);font-size:.79rem;line-height:1.75;margin-bottom:18px;font-style:italic;text-align:left}
+.modal-close{
+  padding:8px 22px;border-radius:50px;border:1.5px solid var(--rose-light);
+  background:transparent;color:var(--rose);font-family:'Quicksand',sans-serif;
+  font-size:.78rem;font-weight:600;cursor:pointer;transition:all .2s;
+}
+.modal-close:hover{background:var(--rose);color:#fff;border-color:var(--rose)}
+
+/* ═══ RESPONSIVE ═══ */
+@media(max-width:440px){
+  #stage-2 .path-grid{grid-template-columns:1fr;max-width:300px}
+  #stage-8 .q-title{font-size:1.65rem}
+  .q-btn{font-size:.82rem;padding:12px 22px}
+  #stage-9 .certificate{padding:20px 22px}
+}
+</style>
+</head>
+<body>
+
+<div id="cursor"></div>
+
+<!-- ═══ STAGE 0: LOADING ═══ -->
+<div class="stage active" id="stage-0">
+  <div class="loader-icon" id="loader-icon">💕</div>
+  <div class="loader-text" id="loader-text">Loading something special… 💕</div>
+  <div class="progress-wrap"><div class="progress-bar" id="progress-bar"></div></div>
+  <button class="skip-btn" onclick="skipLoader()">skip →</button>
+</div>
+
+<!-- ═══ STAGE 1: PERMISSION GATE ═══ -->
+<div class="stage" id="stage-1">
+  <div class="gate-icon">🚪</div>
+  <div class="gate-text">Hey… this page is only for you.<br/>No one else will ever see this.</div>
+  <div class="gate-hint" id="gate-hint">Go ahead…</div>
+  <button class="gate-btn" id="gate-btn" onmouseenter="handleGateDodge()" onclick="handleGateClick()">Okay, I'm ready 😌</button>
+</div>
+
+<!-- ═══ STAGE 2: PATH SELECTOR ═══ -->
+<div class="stage" id="stage-2">
+  <div class="path-title wiggle">What do you want to explore first?</div>
+  <div class="path-sub">Each one holds a piece of my heart 💕</div>
+  <div class="path-grid">
+    <div class="path-card" onclick="openModal('started')"><div class="p-icon">💭</div><div class="p-label">How it started</div></div>
+    <div class="path-card" onclick="openModal('matter')"><div class="p-icon">💕</div><div class="p-label">Why you matter</div></div>
+    <div class="path-card" onclick="goToStage(4)"><div class="p-icon">🎁</div><div class="p-label">Something special…</div></div>
+  </div>
+</div>
+
+<!-- ═══ MODAL ═══ -->
+<div class="modal-overlay" id="modal-overlay">
+  <div class="modal-box" id="modal-box">
+    <div class="m-emoji" id="m-emoji"></div>
+    <div class="m-title" id="m-title"></div>
+    <div class="m-text" id="m-text"></div>
+    <button class="modal-close" onclick="closeModal()">Close 💕</button>
+  </div>
+</div>
+
+<!-- ═══ STAGE 4: LOVE QUIZ ═══ -->
+<div class="stage" id="stage-4">
+  <div class="quiz-title wiggle">A Little Quiz… 💕</div>
+  <div class="quiz-sub">Answer honestly… I'm watching 😌</div>
+  <div class="quiz-progress" id="quiz-progress">Question 1 of 5</div>
+  <div class="quiz-q" id="quiz-q"></div>
+  <div class="quiz-options" id="quiz-options"></div>
+  <div class="reveal-bubble" id="reveal-bubble">
+    <span class="rb-emoji" id="rb-emoji"></span>
+    <div class="rb-text" id="rb-text"></div>
+  </div>
+  <button class="next-btn" id="quiz-next" onclick="nextQuiz()" style="opacity:0;transition:opacity .4s">Next →</button>
+  <button class="next-btn" id="quiz-done" onclick="goToStage(5)" style="opacity:0;transition:opacity .4s">Keep going →</button>
+</div>
+
+<!-- ═══ STAGE 5: MINI GAME ═══ -->
+<div class="stage" id="stage-5">
+  <div class="game-header">
+    <div class="game-title">Catch the Hearts 💝</div>
+    <div class="game-sub">Click each one before it falls…</div>
+  </div>
+  <div class="game-arena" id="game-arena"></div>
+  <div class="game-msg" id="game-msg">They're coming… get ready!</div>
+  <div class="game-score" id="game-score">Caught: 0 / 7</div>
+  <button class="retry-btn" id="retry-btn" onclick="retryGame()">↺ Try again</button>
+</div>
+
+<!-- ═══ STAGE 6: FAKE CHOICE ═══ -->
+<div class="stage" id="stage-6">
+  <div class="fake-emoji">😏</div>
+  <div class="fake-title">Be honest…</div>
+  <div class="fake-sub" id="fake-sub">Pick one. Just one.</div>
+  <div class="fake-btns" id="fake-btns">
+    <button class="fake-btn runaway" id="fake-run" onmouseenter="runAway(event)">I like you</button>
+    <button class="fake-btn" onclick="goToStage(7)">I REALLY like you 😌</button>
+  </div>
+</div>
+
+<!-- ═══ STAGE 7: TYPING ═══ -->
+<div class="stage" id="stage-7">
+  <div class="type-wrap">
+    <div class="type-text"><span id="typed-out"></span><span class="type-cursor"></span></div>
+    <button class="next-btn light type-next" id="type-next" onclick="goToStage(8)">I'm ready…</button>
+  </div>
+</div>
+
+<!-- ═══ STAGE 8: THE QUESTION ═══ -->
+<div class="stage" id="stage-8">
+  <div class="q-heart" id="q-heart">💘</div>
+  <div class="q-title" id="q-title">Will you be my Valentine?</div>
+  <div class="q-btns">
+    <button class="q-btn" id="q-btn1" onclick="celebrate()">YES ❤️</button>
+    <button class="q-btn" id="q-btn2" onclick="celebrate()">I thought you'd never ask 😌❤️</button>
+  </div>
+</div>
+
+<!-- ═══ STAGE 9: CELEBRATION ═══ -->
+<div class="stage" id="stage-9">
+  <div class="cel-heart">💘</div>
+  <div class="cel-title">You just made me the happiest person.</div>
+  <div class="cel-sub">forever & always 🌹</div>
+  <div class="certificate" id="certificate">
+    <div class="cert-label">✦ Certificate of Love ✦</div>
+    <div class="cert-title">This certifies that</div>
+    <div class="cert-name">You</div>
+    <div class="cert-reason">are the most wonderful person<br/>I have ever known.</div>
+    <div id="promise-list"></div>
+    <div class="cert-heart">💕</div>
+  </div>
+  <div class="return-note">You can come back to this page anytime 💕</div>
+</div>
+
+<script>
+/* ═════════════════════════════════════════════════
+   CURSOR & SPARKLE TRAIL
+═════════════════════════════════════════════════ */
+const cur = document.getElementById('cursor');
+let mx = 0, my = 0, sIdx = 0;
+let lastSparkleTime = 0;
+document.addEventListener('mousemove', e => {
+  mx = e.clientX; my = e.clientY;
+  cur.style.left = mx + 'px'; cur.style.top = my + 'px';
+  // Throttle sparkles - create them less frequently
+  const now = performance.now();
+  if (now - lastSparkleTime > 20) {
+    spark(mx, my);
+    lastSparkleTime = now;
+  }
+}, { passive: true });
+
+function addHover(sel) {
+  document.querySelectorAll(sel).forEach(el => {
+    el.addEventListener('mouseenter', () => cur.classList.add('hover'), { passive: true });
+    el.addEventListener('mouseleave', () => cur.classList.remove('hover'), { passive: true });
+  });
+}
+addHover('button,.path-card,.quiz-opt,.fake-btn,.q-btn');
+
+// Sparkles: mix of circles, hearts, stars
+const sparkShapes = ['●', '♥', '✦', '●', '♥'];
+function spark(x, y) {
+  const s = document.createElement('div');
+  s.className = 'sparkle';
+  const off = () => (Math.random() - .5) * 18;
+  s.style.left = (x + off()) + 'px';
+  s.style.top = (y + off()) + 'px';
+  const r = Math.random();
+  s.style.color = r > .7 ? '#f9ca24' : r > .4 ? '#fd79a8' : '#e84393';
+  s.style.fontSize = (5 + Math.random() * 6) + 'px';
+  s.textContent = sparkShapes[Math.floor(Math.random() * sparkShapes.length)];
+  document.body.appendChild(s);
+  setTimeout(() => s.remove(), 750);
+}
+
+/* ═════════════════════════════════════════════════
+   AMBIENT BG HEARTS
+═════════════════════════════════════════════════ */
+for (let i = 0; i < 10; i++) {
+  const h = document.createElement('div');
+  h.className = 'bg-heart'; h.textContent = '♥';
+  h.style.cssText = `left:${4 + Math.random() * 90}%;top:${2 + Math.random() * 86}%;font-size:${1.3 + Math.random() * 3}rem;animation-delay:${-Math.random() * 15}s;animation-duration:${8 + Math.random() * 10}s`;
+  document.body.appendChild(h);
+}
+
+/* ═════════════════════════════════════════════════
+   STAGE NAVIGATION
+═════════════════════════════════════════════════ */
+function goToStage(n) {
+  document.querySelectorAll('.stage').forEach(s => s.classList.remove('active'));
+  document.getElementById('stage-' + n).classList.add('active');
+  if (n === 4) initQuiz();
+  if (n === 5) initGame();
+  if (n === 6) initFakeChoice();
+  if (n === 7) startTyping();
+  if (n === 8) setTimeout(revealQuestion, 550);
+}
+
+/* ═════════════════════════════════════════════════
+   STAGE 0 – LOADER
+═════════════════════════════════════════════════ */
+const loaderLines = ['Loading something special… 💕', 'Collecting memories… 📸', 'Preparing butterflies… 🦋', 'Almost there… 🌹', 'One more second… ✨'];
+const loaderIcons = ['💕', '📸', '🦋', '🌹', '✨'];
+let lp = 0, li = 0;
+const loaderTimer = setInterval(() => {
+  lp += Math.random() * 9 + 3; if (lp > 100) lp = 100;
+  document.getElementById('progress-bar').style.width = lp + '%';
+  li = (li + 1) % loaderLines.length;
+  document.getElementById('loader-text').textContent = loaderLines[li];
+  document.getElementById('loader-icon').textContent = loaderIcons[li];
+  if (lp >= 100) { clearInterval(loaderTimer); setTimeout(() => goToStage(1), 800); }
+}, 620);
+function skipLoader() { clearInterval(loaderTimer); goToStage(1); }
+
+/* ═════════════════════════════════════════════════
+   STAGE 1 – GATE (double dodge on HOVER + hint change)
+═════════════════════════════════════════════════ */
+let dodgeCount = 0;
+const hintTexts = ['Go ahead…', 'Come on… 😄', 'I dare you…'];
+
+function handleGateDodge() {
+  if (dodgeCount >= 2) return; // Stop dodging after 2 times
+  
+  const btn = document.getElementById('gate-btn');
+  const hint = document.getElementById('gate-hint');
+  
+  // Instant dodge! Much farther now, using transform for better performance
+  const dir = (Math.random() > .5 ? 1 : -1) * (350 + Math.random() * 500);
+  btn.style.transition = 'none'; // Instant, no delay
+  btn.style.transform = 'translateX(' + dir + 'px)'; // Use transform instead of left
+  
+  dodgeCount++;
+  hint.textContent = hintTexts[dodgeCount];
+  
+  // Burst sparkles at button
+  const r = btn.getBoundingClientRect();
+  for (let i = 0; i < 4; i++) spark(r.left + r.width / 2, r.top + r.height / 2);
+}
+
+function handleGateClick() {
+  if (dodgeCount < 2) {
+    // Still dodging phase — clicks do nothing
+    return;
+  }
+  // After 2 dodges, clicking advances
+  goToStage(2);
+}
+
+/* ═════════════════════════════════════════════════
+   MODALS (path stories)
+═════════════════════════════════════════════════ */
+const stories = {
+  started: { emoji: '🌅', title: 'How It Started', text: "December 1st, 2023. We were sitting next to each other, watching the sunset paint the sky in colors I'd never noticed before. I remember sneaking away to buy you flowers — pretending one was for my sister just so I wouldn't seem too obvious. And then we just… talked. About everything and nothing. That memory lives in my heart like it happened yesterday. The way the light fell on your face, the sound of your laugh, the feeling that maybe, just maybe, this was the beginning of something beautiful. It was. And I still can't believe how lucky I am that it was." },
+  matter: { emoji: '💕', title: 'Why You Matter to Me', text: "You matter because you make ordinary days feel like something worth remembering. Because when you smile, I forget what I was worried about. You're not just someone I like — you're someone I choose. Every single day. Without even trying." }
+};
+
+let modalOpen = false;
+
+function openModal(k) {
+  if (modalOpen) return;
+  modalOpen = true;
+  const d = stories[k];
+  document.getElementById('m-emoji').textContent = d.emoji;
+  document.getElementById('m-title').textContent = d.title;
+  document.getElementById('m-text').textContent = d.text;
+  document.getElementById('modal-overlay').classList.add('open');
+}
+
+function closeModal() { 
+  document.getElementById('modal-overlay').classList.remove('open');
+  setTimeout(() => { modalOpen = false; }, 260);
+}
+
+// Optimized modal close on overlay click
+document.getElementById('modal-overlay').addEventListener('click', (e) => {
+  if (e.target.id === 'modal-overlay') closeModal();
+}, { passive: true });
+
+/* ═════════════════════════════════════════════════
+   STAGE 4 – LOVE QUIZ
+═════════════════════════════════════════════════ */
+const quizData = [
+  {
+    q: "What's your favorite thing about rainy days?",
+    opts: ["Staying cozy with something warm ☕", "The sound of rain falling 🌧️", "An excuse to stay close 🤗"],
+    reveals: [
+      { e: '☕', t: "Every cozy moment with you feels like home. Like exactly where I'm meant to be." },
+      { e: '🌧️', t: "I love how the rain makes the rest of the world fade away — and it's just us." },
+      { e: '🤗', t: "Honestly? Any excuse to be close to you is the best excuse in the world." }
+    ]
+  },
+  {
+    q: "Pick your perfect evening together…",
+    opts: ["Stargazing somewhere quiet 🌠", "A silly movie marathon 🎬", "Late-night talks over snacks 🍕"],
+    reveals: [
+      { e: '🌠', t: "Under the stars with you is where I'd want to tell you everything I've been holding in my heart." },
+      { e: '🎬', t: "The way you laugh during movies? It's my favorite sound in the entire world." },
+      { e: '🍕', t: "Those late-night conversations are the ones I replay in my mind when I miss you." }
+    ]
+  },
+  {
+    q: "What makes you feel most at home?",
+    opts: ["A warm hug 🤗", "Your favorite song playing 🎶", "Someone who just gets you ✨"],
+    reveals: [
+      { e: '🤗', t: "Your hugs feel like the safest place I've ever known. Like everything's okay when I'm there." },
+      { e: '🎶', t: "I made an entire playlist just thinking about you. Because your happiness matters that much to me." },
+      { e: '✨', t: "That's you. You understand me in ways I didn't think anyone ever could." }
+    ]
+  },
+  {
+    q: "How would you want to spend Valentine's Day?",
+    opts: ["Something fun and silly 🎈", "Something sweet and romantic 🕯️", "Just together — that's enough 💕"],
+    reveals: [
+      { e: '🎈', t: "Making you laugh is my favorite thing. Let's be silly together for the rest of our lives." },
+      { e: '🕯️', t: "You deserve every bit of romance and sweetness in the world. And I want to be the one to give it to you." },
+      { e: '💕', t: "Just being with you IS the perfect day. It always has been." }
+    ]
+  },
+  {
+    q: "What do you think I love most about you?",
+    opts: ["My smile 😊", "How I make you feel 💫", "Everything about me 😌"],
+    reveals: [
+      { e: '😊', t: "Your smile could light up the darkest room. And trust me — it lights up my entire world." },
+      { e: '💫', t: "You make me feel like I'm the only person that matters. And that's the most incredible feeling." },
+      { e: '😌', t: "It really is everything. Every laugh, every word, every moment. All of it. All of you." }
+    ]
+  }
+];
+let quizIdx = 0, quizPicked = false;
+function initQuiz() {
+  quizIdx = 0; quizPicked = false;
+  showQuizQuestion();
+}
+function showQuizQuestion() {
+  quizPicked = false;
+  const d = quizData[quizIdx];
+  document.getElementById('quiz-progress').textContent = 'Question ' + (quizIdx + 1) + ' of ' + quizData.length;
+  document.getElementById('quiz-q').textContent = d.q;
+  const opts = document.getElementById('quiz-options');
+  opts.innerHTML = '';
+  d.opts.forEach((o, i) => {
+    opts.innerHTML += `<button class="quiz-opt" onclick="pickQuiz(${i})"><span>${o}</span></button>`;
+  });
+  addHover('.quiz-opt');
+  // hide reveal & buttons
+  document.getElementById('reveal-bubble').classList.remove('show');
+  document.getElementById('quiz-next').style.opacity = '0';
+  document.getElementById('quiz-done').style.opacity = '0';
+}
+function pickQuiz(i) {
+  if (quizPicked) return;
+  quizPicked = true;
+  // Highlight picked
+  document.querySelectorAll('.quiz-opt').forEach((b, idx) => { if (idx === i) b.classList.add('picked'); });
+  // Show reveal
+  const rev = quizData[quizIdx].reveals[i];
+  document.getElementById('rb-emoji').textContent = rev.e;
+  document.getElementById('rb-text').textContent = rev.t;
+  setTimeout(() => {
+    document.getElementById('reveal-bubble').classList.add('show');
+    // Sparkles on reveal
+    const rb = document.getElementById('reveal-bubble');
+    const r = rb.getBoundingClientRect();
+    for (let j = 0; j < 6; j++) spark(r.left + r.width / 2, r.top + r.height / 2);
+  }, 280);
+  // Show next / done button
+  setTimeout(() => {
+    if (quizIdx < quizData.length - 1) document.getElementById('quiz-next').style.opacity = '1';
+    else document.getElementById('quiz-done').style.opacity = '1';
+  }, 600);
+}
+function nextQuiz() {
+  quizIdx++;
+  showQuizQuestion();
+}
+
+/* ═════════════════════════════════════════════════
+   STAGE 5 – CATCH HEARTS
+═════════════════════════════════════════════════ */
+const msgs = [
+  "This one's for your smile 💖",
+  "For the way you laugh 🌸",
+  "For every late night chat 🌙",
+  "For making me feel safe ✨",
+  "For your kindness 🌺",
+  "For being YOU 💝",
+  "You're almost there… 💗",
+  "Keep going… 🌹",
+  "So close… ✨",
+  "Okay… one last thing…"
+];
+let gameOn = false, gameWon = false, caughtN = 0, missedN = 0;
+const SPAWN = 10, NEED = 7, MAX_MISS = SPAWN - NEED;
+
+function initGame() {
+  if (gameOn) return;
+  gameOn = true; gameWon = false;
+  caughtN = 0; missedN = 0;
+  document.getElementById('game-score').textContent = 'Caught: 0 / ' + NEED;
+  document.getElementById('game-msg').textContent = "They're coming… get ready!";
+  document.getElementById('retry-btn').classList.remove('show');
+  document.getElementById('game-arena').innerHTML = '';
+  setTimeout(() => {
+    for (let i = 0; i < SPAWN; i++) setTimeout(() => dropHeart(i), i * 680 + 500);
+  }, 700);
+}
+function retryGame() {
+  gameOn = false;
+  document.getElementById('retry-btn').classList.remove('show');
+  document.getElementById('game-arena').innerHTML = '';
+  document.getElementById('game-msg').textContent = "Let's go again… 💕";
+  setTimeout(() => initGame(), 400);
+}
+function dropHeart(idx) {
+  const arena = document.getElementById('game-arena');
+  const h = document.createElement('div');
+  h.className = 'game-heart';
+  h.textContent = ['💖', '💝', '💗', '💓', '🌹', '💘', '💗', '💖', '💝', '💘'][idx];
+  h.style.left = (6 + Math.random() * 78) + '%';
+  h.style.animationDuration = (2.6 + Math.random() * 1.4) + 's';
+  h.onclick = () => catchIt(h, idx);
+  arena.appendChild(h);
+  const dur = parseFloat(h.style.animationDuration) * 1000;
+  setTimeout(() => {
+    if (gameWon) return;
+    if (h.parentNode && !h.dataset.caught) { h.remove(); missedN++; checkGameOver(); }
+  }, dur + 200);
+}
+function catchIt(h, idx) {
+  if (h.dataset.caught) return;
+  h.dataset.caught = '1'; h.style.opacity = '0'; h.style.pointerEvents = 'none';
+  caughtN++;
+  document.getElementById('game-score').textContent = 'Caught: ' + caughtN + ' / ' + NEED;
+  document.getElementById('game-msg').textContent = msgs[idx];
+  const r = h.getBoundingClientRect();
+  for (let i = 0; i < 5; i++) spark(r.left + r.width / 2, r.top + r.height / 2);
+  if (caughtN >= NEED) {
+    gameWon = true;
+    document.getElementById('game-msg').textContent = msgs[SPAWN - 1];
+    setTimeout(() => goToStage(6), 1600);
+  }
+}
+function checkGameOver() {
+  if (missedN > MAX_MISS && caughtN < NEED) {
+    document.getElementById('game-msg').textContent = "Oops… try again? 😊";
+    document.getElementById('game-score').textContent = 'Caught: ' + caughtN + ' / ' + NEED;
+    document.getElementById('retry-btn').classList.add('show');
+  }
+}
+
+/* ═════════════════════════════════════════════════
+   STAGE 6 – FAKE CHOICE (runaway button)
+═════════════════════════════════════════════════ */
+let runCount = 0;
+function initFakeChoice() {
+  runCount = 0;
+  const btn = document.getElementById('fake-run');
+  const btn2 = document.querySelectorAll('.fake-btn')[1]; // "I REALLY like you" button
+  
+  // Position the runaway button right above the other button initially
+  const rect = btn2.getBoundingClientRect();
+  btn.style.position = 'fixed';
+  btn.style.left = rect.left + 'px';
+  btn.style.top = (rect.top - btn.offsetHeight - 15) + 'px';
+  btn.style.width = rect.width + 'px';
+  btn.style.opacity = '1';
+  btn.style.pointerEvents = 'all';
+  btn.style.transform = '';
+  
+  document.getElementById('fake-sub').textContent = 'Pick one. Just one.';
+}
+function runAway(e) {
+  const btn = document.getElementById('fake-run');
+  runCount++;
+
+  if (runCount > 3) {
+    // After 3 escapes, it gives up and disappears
+    btn.style.opacity = '0'; btn.style.pointerEvents = 'none';
+    btn.style.transition = 'opacity .3s';
+    document.getElementById('fake-sub').textContent = "Haha… that one ran away! 😂";
+    return;
+  }
+
+  // Jump FAR away from current position using transform for better performance
+  btn.style.position = 'fixed';
+  btn.style.transition = 'transform .14s cubic-bezier(.17,.67,.88,.12)';
+  
+  // Pick random positions across the entire viewport
+  const newX = Math.random() * (window.innerWidth - btn.offsetWidth);
+  const newY = Math.random() * (window.innerHeight - btn.offsetHeight);
+  
+  btn.style.transform = 'translate(' + newX + 'px, ' + newY + 'px)';
+  btn.style.left = '0';
+  btn.style.top = '0';
+  btn.style.zIndex = '10';
+
+  // Fun sub-text updates
+  const subs = ["Hehe… catch me! 😘", "You're so close… 😏", "Oops, wrong one!"];
+  document.getElementById('fake-sub').textContent = subs[Math.min(runCount - 1, subs.length - 1)];
+}
+
+/* ═════════════════════════════════════════════════
+   STAGE 7 – TYPING
+═════════════════════════════════════════════════ */
+const script = [
+  { t: "I've been thinking about this for a while…", d: 54 },
+  { t: "\n\n", pause: 1900 },
+  { t: "And I didn't want it to be ordinary.", d: 50 },
+  { t: "\n\n", pause: 2100 },
+  { t: "Because you're not ordinary to me.", d: 52 },
+  { t: "\n\n", pause: 1800 },
+  { t: "You're everything.", d: 62 }
+];
+function startTyping() {
+  const out = document.getElementById('typed-out');
+  out.textContent = '';
+  document.getElementById('type-next').classList.remove('visible');
+  let q = [];
+  script.forEach(s => {
+    if (s.pause) q.push({ type: 'p', d: s.pause });
+    else [...s.t].forEach(c => q.push({ type: 'c', c, d: s.d }));
+  });
+  let i = 0;
+  (function tick() {
+    if (i >= q.length) { setTimeout(() => document.getElementById('type-next').classList.add('visible'), 900); return; }
+    const item = q[i++];
+    if (item.type === 'p') setTimeout(tick, item.d);
+    else { out.textContent += item.c; setTimeout(tick, item.d); }
+  })();
+}
+
+/* ═════════════════════════════════════════════════
+   STAGE 8 – QUESTION REVEAL
+═════════════════════════════════════════════════ */
+function revealQuestion() {
+  document.getElementById('q-heart').classList.add('show');
+  setTimeout(() => document.getElementById('q-title').classList.add('show'), 460);
+  setTimeout(() => {
+    document.getElementById('q-btn1').classList.add('show');
+    setTimeout(() => document.getElementById('q-btn2').classList.add('show'), 230);
+  }, 1300);
+}
+
+/* ═════════════════════════════════════════════════
+   CELEBRATION
+═════════════════════════════════════════════════ */
+const promises = [
+  "💐 I promise to always choose you",
+  "🌙 To be there on the hardest nights",
+  "✨ To make you laugh when you need it most",
+  "🌹 And to love you more every single day"
+];
+function celebrate() {
+  goToStage(9);
+  confetti();
+  celebrationRain();
+  const list = document.getElementById('promise-list');
+  list.innerHTML = '';
+  promises.forEach((p, i) => {
+    const d = document.createElement('div');
+    d.className = 'promise-item'; d.textContent = p;
+    list.appendChild(d);
+    setTimeout(() => d.classList.add('show'), 400 + i * 320);
+  });
+}
+function confetti() {
+  const colors = ['#e84393', '#fd79a8', '#f9ca24', '#a29bfe', '#fab1d3', '#fff', '#ffeaa7'];
+  // Reduce confetti count from 70 to 50 for better performance
+  for (let i = 0; i < 50; i++) {
+    const c = document.createElement('div');
+    c.className = 'confetti-piece';
+    const w = 5 + Math.random() * 7, h = 9 + Math.random() * 8;
+    const dur = 2.5 + Math.random() * 1.6;
+    const rot = Math.random() * 720;
+    const tx = (Math.random() - 0.5) * 140;
+    c.style.cssText = `left:${Math.random() * 100}vw;top:-30px;width:${w}px;height:${h}px;background:${colors[i % colors.length]};border-radius:${Math.random() > .5 ? '50%' : '2px'};--dur:${dur}s;--rot:${rot}deg;--tx:${tx}px;animation-delay:${Math.random() * 1.5}s`;
+    document.body.appendChild(c);
+    c.classList.add('fall');
+    setTimeout(() => c.remove(), 5200);
+  }
+}
+function celebrationRain() {
+  const emojis = ['💖', '💝', '💗', '🌹', '✨', '💕', '💘'];
+  // Reduce celebration rain from 30 to 20 for better performance
+  for (let i = 0; i < 20; i++) {
+    setTimeout(() => {
+      const h = document.createElement('div');
+      h.className = 'cel-rain';
+      h.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+      h.style.left = Math.random() * 100 + 'vw';
+      h.style.fontSize = (0.9 + Math.random() * 1.2) + 'rem';
+      const dur = 3 + Math.random() * 2.5;
+      h.style.setProperty('--dur', dur + 's');
+      h.style.setProperty('--rot', (Math.random() * 360) + 'deg');
+      h.style.setProperty('--tx', ((Math.random() - .5) * 80) + 'px');
+      document.body.appendChild(h);
+      setTimeout(() => h.remove(), dur * 1000 + 200);
+    }, i * 200);
+  }
+}
+</script>
+</body>
+</html>
